@@ -1,9 +1,5 @@
 {
   "appId": "com.pasarku.app",
-  "appName": "Pasar Ku",
-  "webDir": "www",
-  "server": {
-    "url": "https://berzzu.wuaze.com",
-    "cleartext": true
-  }
+  "appName": "PasarKu",
+  "webDir": "www"
 }
