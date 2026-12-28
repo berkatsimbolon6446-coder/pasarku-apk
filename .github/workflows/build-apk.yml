@@ -22,8 +22,10 @@ jobs:
           java-version: '21' # Capacitor 7+ butuh Java 21[reference:6]
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v4.0.4 # Versi terbaru, perbaikan dari v3[reference:7]
-
+  uses: android-actions/setup-android@v4.0.4
+  with:
+    packages: 'platform-tools' # Hanya instal platform-tools, hindari 'tools' yang sudah dihapus # Versi terbaru, perbaikan dari v3[reference:7]
+    
       - name: Terima Lisensi Android SDK
         run: yes | sdkmanager --licenses
 
