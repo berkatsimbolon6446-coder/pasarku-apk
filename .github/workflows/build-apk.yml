@@ -8,26 +8,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout kode
-        uses: actions/checkout@v5 # Upgrade dari v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: '22' # Node 20 sudah deprecated[reference:5]
+          node-version: '22'
 
       - name: Setup Java 21
-        uses: actions/setup-java@v5 # Upgrade dari v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
-          java-version: '21' # Capacitor 7+ butuh Java 21[reference:6]
+          java-version: '21'
 
       - name: Setup Android SDK
-  uses: android-actions/setup-android@v4.0.4
-  with:
-    packages: 'platform-tools' # Hanya instal platform-tools, hindari 'tools' yang sudah dihapus # Versi terbaru, perbaikan dari v3[reference:7]
-    
+        uses: android-actions/setup-android@v4.0.4
+        with:
+          packages: 'platform-tools' # <-- Perbaikan utama ada di sini
+
       - name: Terima Lisensi Android SDK
-        run: yes | sdkmanager --licenses
+        run: yes | sdkmanager --licenses || true
 
       - name: Install Capacitor & buat folder www
         run: |
