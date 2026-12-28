@@ -24,7 +24,7 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4.0.4
         with:
-          packages: 'platform-tools' # <-- Perbaikan utama ada di sini
+          packages: 'platform-tools' # <-- KUNCI PERBAIKANNYA DI SINI
 
       - name: Terima Lisensi Android SDK
         run: yes | sdkmanager --licenses || true
