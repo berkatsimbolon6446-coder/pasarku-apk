@@ -25,11 +25,11 @@ jobs:
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
-      - name: Install Capacitor & Plugin Native (Tanpa Filesystem)
+      - name: Install Capacitor & Plugin
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npm install @capacitor/geolocation @capacitor/haptics
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install @capacitor/geolocation@7 @capacitor/haptics@7
           npm install @capacitor/assets
 
       - name: Tambah platform Android & sync
@@ -38,6 +38,23 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
+
+      - name: Perbaiki Kotlin Gradle Plugin
+        run: |
+          ROOT=android/build.gradle
+          if ! grep -q "kotlin-gradle-plugin" "$ROOT"; then
+            python3 - "$ROOT" << 'EOF'
+import sys, re
+p = sys.argv[1]
+s = open(p).read()
+s = s.replace(
+    "dependencies {",
+    'dependencies {\n        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21"',
+    1)
+open(p, "w").write(s)
+EOF
+          fi
+          cat "$ROOT"
 
       - name: Perbaiki Konflik AndroidX
         run: |
