@@ -30,7 +30,7 @@ jobs:
           npm init -y
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npm install @capacitor/geolocation@7 @capacitor/haptics@7
-          npm pkg delete dependencies.@capacitor/filesystem || true
+          npm uninstall @capacitor/filesystem || true
           rm -rf node_modules/@capacitor/filesystem
           echo "--- Cek filesystem setelah install ---"
           npm ls @capacitor/filesystem || echo "filesystem tidak terpasang"
@@ -44,7 +44,6 @@ jobs:
 
       - name: Buang filesystem dari hasil sync
         run: |
-          npm pkg delete dependencies.@capacitor/filesystem || true
           rm -rf node_modules/@capacitor/filesystem
           if [ -f android/capacitor.settings.gradle ]; then
             sed -i '/capacitor-filesystem/d' android/capacitor.settings.gradle
@@ -57,16 +56,7 @@ jobs:
         run: |
           ROOT=android/build.gradle
           if ! grep -q "kotlin-gradle-plugin" "$ROOT"; then
-            python3 - "$ROOT" << 'EOF'
-import sys
-p = sys.argv[1]
-s = open(p).read()
-s = s.replace(
-    "dependencies {",
-    'dependencies {\n        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21"',
-    1)
-open(p, "w").write(s)
-EOF
+            sed -i '0,/dependencies {/s//dependencies {\n        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21"/' "$ROOT"
           fi
           echo "--- Isi root build.gradle ---"
           cat "$ROOT"
