@@ -39,11 +39,10 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Perbaiki Konflik AndroidX & Kotlin
+      - name: Perbaiki Konflik AndroidX
         run: |
           echo "android.useAndroidX=true" >> android/gradle.properties
           echo "android.enableJetifier=true" >> android/gradle.properties
-          echo "android.builtInKotlin=false" >> android/gradle.properties
           echo "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8" >> android/gradle.properties
 
       - name: Tambah Izin Android (Lokasi, File, Getar)
