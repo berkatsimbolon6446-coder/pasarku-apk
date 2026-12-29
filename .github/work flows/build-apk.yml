@@ -30,7 +30,10 @@ jobs:
           npm init -y
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npm install @capacitor/geolocation@7 @capacitor/haptics@7
-          npm install @capacitor/assets
+          npm pkg delete dependencies.@capacitor/filesystem || true
+          rm -rf node_modules/@capacitor/filesystem
+          echo "--- Cek filesystem setelah install ---"
+          npm ls @capacitor/filesystem || echo "filesystem tidak terpasang"
 
       - name: Tambah platform Android & sync
         run: |
@@ -39,12 +42,23 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Buang filesystem dari hasil sync
+        run: |
+          npm pkg delete dependencies.@capacitor/filesystem || true
+          rm -rf node_modules/@capacitor/filesystem
+          if [ -f android/capacitor.settings.gradle ]; then
+            sed -i '/capacitor-filesystem/d' android/capacitor.settings.gradle
+          fi
+          npx cap sync android
+          echo "--- Sisa referensi filesystem ---"
+          grep -rn "capacitor-filesystem\|capacitor/filesystem" android/ --include=*.gradle --include=*.json --include=*.java || echo "bersih"
+
       - name: Perbaiki Kotlin Gradle Plugin
         run: |
           ROOT=android/build.gradle
           if ! grep -q "kotlin-gradle-plugin" "$ROOT"; then
             python3 - "$ROOT" << 'EOF'
-import sys, re
+import sys
 p = sys.argv[1]
 s = open(p).read()
 s = s.replace(
@@ -54,6 +68,7 @@ s = s.replace(
 open(p, "w").write(s)
 EOF
           fi
+          echo "--- Isi root build.gradle ---"
           cat "$ROOT"
 
       - name: Perbaiki Konflik AndroidX
@@ -71,7 +86,7 @@ EOF
 
       - name: Ganti Ikon & Splash Screen
         run: |
-          npx capacitor-assets generate --android
+          npx --yes @capacitor/assets generate --android
         continue-on-error: true
 
       - name: Build APK Debug
