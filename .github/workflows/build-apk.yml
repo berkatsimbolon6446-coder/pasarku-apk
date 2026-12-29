@@ -25,11 +25,11 @@ jobs:
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
-      - name: Install Capacitor & Plugin Native (Tanpa Kamera)
+      - name: Install Capacitor & Plugin Native (Tanpa Kamera & Filesystem)
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npm install @capacitor/geolocation @capacitor/haptics @capacitor/filesystem
+          npm install @capacitor/geolocation @capacitor/haptics
           npm install @capacitor/assets
 
       - name: Tambah platform Android & sync
@@ -45,19 +45,11 @@ jobs:
           echo "android.enableJetifier=true" >> android/gradle.properties
           echo "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8" >> android/gradle.properties
 
-      - name: Tambah Dukungan Kotlin
-        run: |
-          sed -i '1i ext.kotlin_version = "2.2.20"' android/build.gradle
-          sed -i '/dependencies {/a\        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.20"' android/build.gradle
-          sed -i '/apply plugin: "com.android.application"/a\apply plugin: "org.jetbrains.kotlin.android"' android/app/build.gradle
-
-      - name: Tambah Izin Android (Lokasi, File, Getar)
+      - name: Tambah Izin Android (Lokasi, Getar)
         run: |
           MANIFEST=android/app/src/main/AndroidManifest.xml
           sed -i '/<manifest/a\    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />' $MANIFEST
           sed -i '/<manifest/a\    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />' $MANIFEST
-          sed -i '/<manifest/a\    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />' $MANIFEST
-          sed -i '/<manifest/a\    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />' $MANIFEST
           sed -i '/<manifest/a\    <uses-permission android:name="android.permission.VIBRATE" />' $MANIFEST
 
       - name: Ganti Ikon & Splash Screen
