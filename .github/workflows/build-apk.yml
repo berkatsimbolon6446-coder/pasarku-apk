@@ -1,0 +1,102 @@
+name: Build APK PasarKu
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Terima Lisensi Android SDK
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+
+      - name: Install Capacitor & Plugin
+        run: |
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install @capacitor/geolocation@7 @capacitor/haptics@7
+          npm pkg delete dependencies.@capacitor/filesystem || true
+          rm -rf node_modules/@capacitor/filesystem
+          echo "--- Cek filesystem setelah install ---"
+          npm ls @capacitor/filesystem || echo "filesystem tidak terpasang"
+
+      - name: Tambah platform Android & sync
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Buang filesystem dari hasil sync
+        run: |
+          npm pkg delete dependencies.@capacitor/filesystem || true
+          rm -rf node_modules/@capacitor/filesystem
+          if [ -f android/capacitor.settings.gradle ]; then
+            sed -i '/capacitor-filesystem/d' android/capacitor.settings.gradle
+          fi
+          npx cap sync android
+          echo "--- Sisa referensi filesystem ---"
+          grep -rn "capacitor-filesystem\|capacitor/filesystem" android/ --include=*.gradle --include=*.json --include=*.java || echo "bersih"
+
+      - name: Perbaiki Kotlin Gradle Plugin
+        run: |
+          ROOT=android/build.gradle
+          if ! grep -q "kotlin-gradle-plugin" "$ROOT"; then
+            python3 - "$ROOT" << 'EOF'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+s = s.replace(
+    "dependencies {",
+    'dependencies {\n        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21"',
+    1)
+open(p, "w").write(s)
+EOF
+          fi
+          echo "--- Isi root build.gradle ---"
+          cat "$ROOT"
+
+      - name: Perbaiki Konflik AndroidX
+        run: |
+          echo "android.useAndroidX=true" >> android/gradle.properties
+          echo "android.enableJetifier=true" >> android/gradle.properties
+          echo "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8" >> android/gradle.properties
+
+      - name: Tambah Izin Android (Lokasi, Getar)
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          sed -i '/<manifest/a\    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />' $MANIFEST
+          sed -i '/<manifest/a\    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />' $MANIFEST
+          sed -i '/<manifest/a\    <uses-permission android:name="android.permission.VIBRATE" />' $MANIFEST
+
+      - name: Ganti Ikon & Splash Screen
+        run: |
+          npx --yes @capacitor/assets generate --android
+        continue-on-error: true
+
+      - name: Build APK Debug
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: pasarku-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
