@@ -29,7 +29,7 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
-          npm install @capacitor/geolocation@7 @capacitor/haptics@7
+          npm install @capacitor/geolocation@7 @capacitor/haptics@7 @capacitor/splash-screen@7
           npm uninstall @capacitor/filesystem || true
           rm -rf node_modules/@capacitor/filesystem
 
