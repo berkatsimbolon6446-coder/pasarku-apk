@@ -73,6 +73,16 @@ jobs:
         run: |
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
 
+      - name: Paksa Background Splash Ungu (Anti Layar Hitam)
+        run: |
+          # Ubah windowBackground & splash background ke ungu
+          find android/app/src/main/res -name "styles.xml" -exec sed -i 's|<item name="android:windowBackground">.*</item>|<item name="android:windowBackground">#7C3AED</item>|g' {} \;
+          find android/app/src/main/res -name "styles.xml" -exec sed -i 's|<item name="windowSplashScreenBackground">.*</item>|<item name="windowSplashScreenBackground">#7C3AED</item>|g' {} \;
+          # Hapus override mode gelap agar tidak menimpa splash
+          if [ -d android/app/src/main/res/values-night ]; then
+            rm -rf android/app/src/main/res/values-night
+          fi
+
       - name: Build APK Debug
         run: |
           cd android
