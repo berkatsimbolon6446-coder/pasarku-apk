@@ -39,18 +39,12 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Perbaiki Konflik AndroidX
+      - name: Perbaiki Konflik AndroidX & Kotlin
         run: |
           echo "android.useAndroidX=true" >> android/gradle.properties
           echo "android.enableJetifier=true" >> android/gradle.properties
+          echo "android.builtInKotlin=false" >> android/gradle.properties
           echo "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8" >> android/gradle.properties
-
-      - name: Tambah Dukungan Kotlin
-        run: |
-          sed -i '1i ext.kotlin_version = "2.2.20"' android/build.gradle
-          sed -i '/dependencies {/a\        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.20"' android/build.gradle
-          sed -i '/apply plugin: "com.android.application"/a\apply plugin: "org.jetbrains.kotlin.android"' android/app/build.gradle
-          sed -i '/android {/a\    kotlinOptions { jvmTarget = "21" }' android/app/build.gradle
 
       - name: Tambah Izin Android (Lokasi, File, Getar)
         run: |
