@@ -32,15 +32,20 @@ jobs:
           npm install @capacitor/geolocation@7 @capacitor/haptics@7
           npm uninstall @capacitor/filesystem || true
           rm -rf node_modules/@capacitor/filesystem
-          echo "--- Cek filesystem setelah install ---"
-          npm ls @capacitor/filesystem || echo "filesystem tidak terpasang"
 
-      - name: Tambah platform Android & sync
+      - name: Tambah platform Android
         run: |
           if [ ! -d "android" ]; then
             npx cap add android
           fi
-          npx cap sync android
+
+      - name: Siapkan folder assets untuk Capacitor
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp capacitor.config.json android/app/src/main/assets/capacitor.config.json
+
+      - name: Sync Android
+        run: npx cap sync android
 
       - name: Buang filesystem dari hasil sync
         run: |
@@ -49,17 +54,6 @@ jobs:
             sed -i '/capacitor-filesystem/d' android/capacitor.settings.gradle
           fi
           npx cap sync android
-          echo "--- Sisa referensi filesystem ---"
-          grep -rn "capacitor-filesystem\|capacitor/filesystem" android/ --include=*.gradle --include=*.json --include=*.java || echo "bersih"
-
-      - name: Perbaiki Kotlin Gradle Plugin
-        run: |
-          ROOT=android/build.gradle
-          if ! grep -q "kotlin-gradle-plugin" "$ROOT"; then
-            sed -i '0,/dependencies {/s//dependencies {\n        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21"/' "$ROOT"
-          fi
-          echo "--- Isi root build.gradle ---"
-          cat "$ROOT"
 
       - name: Perbaiki Konflik AndroidX
         run: |
