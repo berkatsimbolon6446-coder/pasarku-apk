@@ -39,21 +39,17 @@ jobs:
             npx cap add android
           fi
 
-      - name: Siapkan folder assets untuk Capacitor
+      - name: Pastikan folder assets ada & buat dummy www
         run: |
           mkdir -p android/app/src/main/assets
-          cp capacitor.config.json android/app/src/main/assets/capacitor.config.json
+          cp capacitor.config.json android/app/src/main/assets/capacitor.config.json || true
+          mkdir -p www
+          if [ ! -f www/index.html ]; then
+            echo '<!DOCTYPE html><html><body>Memuat PasarKu...</body></html>' > www/index.html
+          fi
 
       - name: Sync Android
         run: npx cap sync android
-
-      - name: Buang filesystem dari hasil sync
-        run: |
-          rm -rf node_modules/@capacitor/filesystem
-          if [ -f android/capacitor.settings.gradle ]; then
-            sed -i '/capacitor-filesystem/d' android/capacitor.settings.gradle
-          fi
-          npx cap sync android
 
       - name: Perbaiki Konflik AndroidX
         run: |
@@ -72,6 +68,10 @@ jobs:
         run: |
           npx --yes @capacitor/assets generate --android
         continue-on-error: true
+
+      - name: Pastikan Adaptive Icon Pakai Logo Baru
+        run: |
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
 
       - name: Build APK Debug
         run: |
