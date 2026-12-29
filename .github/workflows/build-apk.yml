@@ -1,4 +1,4 @@
-name: Build APK Pasar Ku
+name: Build APK PasarKu
 
 on:
   workflow_dispatch:
@@ -22,19 +22,35 @@ jobs:
           java-version: '21'
 
       - name: Terima Lisensi Android SDK
-        run: yes | sdkmanager --licenses || true
-
-      - name: Install Capacitor & buat folder www
         run: |
-          mkdir -p www
-          echo "<!DOCTYPE html><html><body>Loading...</body></html>" > www/index.html
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+
+      - name: Install Capacitor & Plugin Native
+        run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/camera @capacitor/geolocation @capacitor/haptics @capacitor/filesystem
+          npm install @capacitor/assets
 
       - name: Tambah platform Android & sync
         run: |
           npx cap add android
           npx cap sync android
+
+      - name: Tambah Izin Android (Kamera, Lokasi, File)
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          sed -i '/<manifest/a\    <uses-permission android:name="android.permission.CAMERA" />' $MANIFEST
+          sed -i '/<manifest/a\    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />' $MANIFEST
+          sed -i '/<manifest/a\    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />' $MANIFEST
+          sed -i '/<manifest/a\    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />' $MANIFEST
+          sed -i '/<manifest/a\    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />' $MANIFEST
+          sed -i '/<manifest/a\    <uses-permission android:name="android.permission.VIBRATE" />' $MANIFEST
+
+      - name: Ganti Ikon & Splash Screen
+        run: |
+          npx capacitor-assets generate --android
+        continue-on-error: true
 
       - name: Build APK Debug
         run: |
