@@ -72,19 +72,19 @@ jobs:
       - name: Ganti Ikon & Splash Screen
         run: |
           npx --yes @capacitor/assets generate --android
-          echo "--- Cek hasil generate ---"
-          find android/app/src/main/res -name "ic_launcher*.png" | head -n 5
-          find android/app/src/main/res -name "splash.png" | head -n 5
+          echo "--- Hapus adaptive icon default Capacitor ---"
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          find android/app/src/main/res -name "ic_launcher*.png" | head -n 8
 
-      - name: Paksa Tema Launch Terang (Anti Hitam/Putih Polos)
+      - name: Paksa Tema Launch Putih & Logo Sendiri
         run: |
           python3 - <<'PY'
           import glob, os, re, shutil
 
           new_style = '''<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-              <item name="android:background">#F6F4FB</item>
-              <item name="android:windowBackground">#F6F4FB</item>
-              <item name="windowSplashScreenBackground">#F6F4FB</item>
+              <item name="android:background">#FFFFFF</item>
+              <item name="android:windowBackground">#FFFFFF</item>
+              <item name="windowSplashScreenBackground">#FFFFFF</item>
               <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
           </style>'''
 
@@ -107,7 +107,7 @@ jobs:
               f.write('''<?xml version="1.0" encoding="utf-8"?>
           <resources>
               <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-                  <item name="windowSplashScreenBackground">#F6F4FB</item>
+                  <item name="windowSplashScreenBackground">#FFFFFF</item>
                   <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
                   <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
               </style>
