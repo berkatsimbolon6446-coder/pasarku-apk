@@ -10,6 +10,11 @@ jobs:
       - name: Checkout kode
         uses: actions/checkout@v4
 
+      - name: Cek file aset
+        run: |
+          ls -la assets || true
+          file assets/icon-only.png assets/splash.png || true
+
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
@@ -39,7 +44,7 @@ jobs:
             npx cap add android
           fi
 
-      - name: Pastikan folder assets ada & buat dummy www
+      - name: Pastikan folder assets & dummy www
         run: |
           mkdir -p android/app/src/main/assets
           cp capacitor.config.json android/app/src/main/assets/capacitor.config.json || true
@@ -67,56 +72,48 @@ jobs:
       - name: Ganti Ikon & Splash Screen
         run: |
           npx --yes @capacitor/assets generate --android
-        continue-on-error: true
+          echo "--- Cek hasil generate ---"
+          find android/app/src/main/res -name "ic_launcher*.png" | head -n 5
+          find android/app/src/main/res -name "splash.png" | head -n 5
 
-      - name: Paksa Tema Launch Ungu Solid (Anti Putih/Hitam)
+      - name: Paksa Tema Launch Terang (Anti Hitam/Putih Polos)
         run: |
           python3 - <<'PY'
-          import glob, os, re
+          import glob, os, re, shutil
 
           new_style = '''<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-              <item name="android:background">#7C3AED</item>
-              <item name="android:windowBackground">#7C3AED</item>
-              <item name="windowSplashScreenBackground">#7C3AED</item>
+              <item name="android:background">#F6F4FB</item>
+              <item name="android:windowBackground">#F6F4FB</item>
+              <item name="windowSplashScreenBackground">#F6F4FB</item>
               <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
           </style>'''
 
           for path in glob.glob('android/app/src/main/res/values*/styles.xml'):
               with open(path, 'r', encoding='utf-8') as f:
                   content = f.read()
-
               if 'AppTheme.NoActionBarLaunch' in content:
                   content = re.sub(
                       r'<style name="AppTheme\.NoActionBarLaunch"[^>]*>.*?</style>',
-                      new_style,
-                      content,
-                      flags=re.S
+                      new_style, content, flags=re.S
                   )
               else:
                   content = content.replace('</resources>', new_style + '\n</resources>')
-
               with open(path, 'w', encoding='utf-8') as f:
                   f.write(content)
-              print("Updated:", path)
 
-          # Pastikan values-v31 ada dan menimpa splash Android 12+
           v31 = 'android/app/src/main/res/values-v31/styles.xml'
           os.makedirs(os.path.dirname(v31), exist_ok=True)
           with open(v31, 'w', encoding='utf-8') as f:
               f.write('''<?xml version="1.0" encoding="utf-8"?>
           <resources>
               <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-                  <item name="windowSplashScreenBackground">#7C3AED</item>
+                  <item name="windowSplashScreenBackground">#F6F4FB</item>
                   <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
                   <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
               </style>
           </resources>''')
-          print("Created:", v31)
 
-          # Hapus override mode gelap agar tidak menimpa tema ungu
           for night in glob.glob('android/app/src/main/res/values-night*'):
-              print("Removing night mode dir:", night)
-              import shutil
               shutil.rmtree(night, ignore_errors=True)
           PY
 
