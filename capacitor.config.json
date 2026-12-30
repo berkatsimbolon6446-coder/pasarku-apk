@@ -9,11 +9,11 @@
   },
   "plugins": {
     "SplashScreen": {
-      "launchShowDuration": 8000,
+      "launchShowDuration": 5000,
       "launchAutoHide": true,
       "backgroundColor": "#7C3AED",
       "androidSplashResourceName": "splash",
-      "androidScaleType": "CENTER_CROP",
+      "androidScaleType": "CENTER_INSIDE",
       "showSpinner": false,
       "splashFullScreen": true,
       "splashImmersive": true
