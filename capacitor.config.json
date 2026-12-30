@@ -2,7 +2,7 @@
   "appId": "com.pasarku.app",
   "appName": "PasarKu",
   "webDir": "www",
-  "backgroundColor": "#7C3AED",
+  "backgroundColor": "#F6F4FB",
   "server": {
     "url": "https://berzzu.wuaze.com",
     "cleartext": true
@@ -11,7 +11,7 @@
     "SplashScreen": {
       "launchShowDuration": 5000,
       "launchAutoHide": true,
-      "backgroundColor": "#7C3AED",
+      "backgroundColor": "#F6F4FB",
       "androidSplashResourceName": "splash",
       "androidScaleType": "CENTER_INSIDE",
       "showSpinner": false,
