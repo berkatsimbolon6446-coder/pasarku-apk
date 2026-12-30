@@ -69,19 +69,56 @@ jobs:
           npx --yes @capacitor/assets generate --android
         continue-on-error: true
 
-      - name: Pastikan Adaptive Icon Pakai Logo Baru
+      - name: Paksa Tema Launch Ungu Solid (Anti Putih/Hitam)
         run: |
-          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          python3 - <<'PY'
+          import glob, os, re
 
-      - name: Paksa Background Splash Ungu (Anti Layar Hitam)
-        run: |
-          # Ubah windowBackground & splash background ke ungu
-          find android/app/src/main/res -name "styles.xml" -exec sed -i 's|<item name="android:windowBackground">.*</item>|<item name="android:windowBackground">#7C3AED</item>|g' {} \;
-          find android/app/src/main/res -name "styles.xml" -exec sed -i 's|<item name="windowSplashScreenBackground">.*</item>|<item name="windowSplashScreenBackground">#7C3AED</item>|g' {} \;
-          # Hapus override mode gelap agar tidak menimpa splash
-          if [ -d android/app/src/main/res/values-night ]; then
-            rm -rf android/app/src/main/res/values-night
-          fi
+          new_style = '''<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+              <item name="android:background">#7C3AED</item>
+              <item name="android:windowBackground">#7C3AED</item>
+              <item name="windowSplashScreenBackground">#7C3AED</item>
+              <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+          </style>'''
+
+          for path in glob.glob('android/app/src/main/res/values*/styles.xml'):
+              with open(path, 'r', encoding='utf-8') as f:
+                  content = f.read()
+
+              if 'AppTheme.NoActionBarLaunch' in content:
+                  content = re.sub(
+                      r'<style name="AppTheme\.NoActionBarLaunch"[^>]*>.*?</style>',
+                      new_style,
+                      content,
+                      flags=re.S
+                  )
+              else:
+                  content = content.replace('</resources>', new_style + '\n</resources>')
+
+              with open(path, 'w', encoding='utf-8') as f:
+                  f.write(content)
+              print("Updated:", path)
+
+          # Pastikan values-v31 ada dan menimpa splash Android 12+
+          v31 = 'android/app/src/main/res/values-v31/styles.xml'
+          os.makedirs(os.path.dirname(v31), exist_ok=True)
+          with open(v31, 'w', encoding='utf-8') as f:
+              f.write('''<?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+                  <item name="windowSplashScreenBackground">#7C3AED</item>
+                  <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+                  <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+              </style>
+          </resources>''')
+          print("Created:", v31)
+
+          # Hapus override mode gelap agar tidak menimpa tema ungu
+          for night in glob.glob('android/app/src/main/res/values-night*'):
+              print("Removing night mode dir:", night)
+              import shutil
+              shutil.rmtree(night, ignore_errors=True)
+          PY
 
       - name: Build APK Debug
         run: |
